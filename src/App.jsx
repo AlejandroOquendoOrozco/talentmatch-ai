@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 //import { calculateMatch } from "./utils/matchJobs";
 import CandidateProfile from "./pages/CandidateProfile";
 import Navbar from "./components/Navbar";
@@ -12,7 +12,11 @@ import JobSearch from "./pages/JobSearch";
 function App() {
     const [search, setSearch] = useState("");
     const [location, setLocation] = useState("");
-    const [savedJobs, setSavedJobs] = useState([]);
+    const [savedJobs, setSavedJobs] = useState(() => {
+    const saved = localStorage.getItem("savedJobs");
+
+            return saved ? JSON.parse(saved) : [];
+    });
     const [activePage, setActivePage] = useState("inicio");
     const [candidateProfile, setCandidateProfile] = useState(() => {
     const saved = localStorage.getItem("candidateProfile");
@@ -48,6 +52,12 @@ function App() {
         ),
         "%"
     );*/
+    useEffect(() => {
+    localStorage.setItem(
+        "savedJobs",
+        JSON.stringify(savedJobs)
+    );
+}, [savedJobs]);
     return (
         <>
             <Navbar setActivePage={setActivePage} />
