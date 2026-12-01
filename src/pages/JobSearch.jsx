@@ -1,59 +1,46 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import JobCard from "../components/JobCard";
 import { calculateMatch } from "../utils/matchJobs";
+import { getJobs } from "../services/jobService";
+
 function JobSearch({
     search,
     location,
     candidateProfile,
     setActivePage,
     savedJobs,
-    onToggleSaved
+    onToggleSaved,
+    onViewDetails
 }) {
-    const candidateSkills = candidateProfile
-    ? candidateProfile.skills
-        .split(",")
-        .map(skill => skill.trim())
-        .filter(skill => skill !== "")
-    : [];
-  
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
     const [minimumMatch, setMinimumMatch] = useState(0);
 
-    const [jobs] = useState([
-        {
-            id: 1,
-            company: "TechSolutions",
-            title: "Analista de Datos Junior",
-            location: "Medellín, Colombia",
-            mode: "Híbrido",
-            experience: "1 año",
-            salary: "$3.000.000",
-            match: 95,
-            skills: ["SQL", "Python", "Power BI"]
-        },
-        {
-            id: 2,
-            company: "DataCorp",
-            title: "Desarrollador Backend Python",
-            location: "Remoto",
-            mode: "Remoto",
-            experience: "6 meses",
-            salary: "$3.500.000",
-            match: 88,
-            skills: ["Python", "FastAPI", "PostgreSQL"]
-        },
-        {
-            id: 3,
-            company: "Analytics Group",
-            title: "Desarrollador BI Junior",
-            location: "Bogotá, Colombia",
-            mode: "Presencial",
-            experience: "1 año",
-            salary: "$2.800.000",
-            match: 82,
-            skills: ["Power BI", "SQL", "Excel"]
+    useEffect(() => {
+        async function loadJobs() {
+            try {
+                const data = await getJobs();
+                setJobs(data);
+                setError(false);
+            } catch (error) {
+                setError(true);
+            } finally {
+                setLoading(false);
+            }
         }
-    ]);
+
+        loadJobs();
+    }, []);
+
+    const candidateSkills = candidateProfile
+        ? candidateProfile.skills
+            .split(",")
+            .map(skill => skill.trim())
+            .filter(skill => skill !== "")
+        : [];
+
     const jobsWithMatch = jobs.map(job => ({
         ...job,
         match: calculateMatch(
@@ -61,6 +48,7 @@ function JobSearch({
             job.skills
         )
     }));
+
     const filteredJobs = jobsWithMatch.filter(job => {
 
         const searchText = search.toLowerCase().trim();
@@ -79,6 +67,7 @@ function JobSearch({
 
         return matchesSearch && matchesLocation;
     });
+
     const matchFilteredJobs = filteredJobs.filter(
         job => job.match >= minimumMatch
     );
@@ -86,10 +75,11 @@ function JobSearch({
     const sortedJobs = [...matchFilteredJobs].sort(
         (a, b) => b.match - a.match
     );
+
     return (
-        
         <section className="jobs-section" id="empleos">
-             <div className="match-filter">
+
+            <div className="match-filter">
                 <label htmlFor="minimumMatch">
                     Compatibilidad mínima
                 </label>
@@ -105,6 +95,7 @@ function JobSearch({
                     <option value={90}>90 % o más</option>
                 </select>
             </div>
+
             <div className="jobs-heading">
                 <div>
                     <h2>Oportunidades para ti</h2>
@@ -125,7 +116,14 @@ function JobSearch({
                     </button>
                 )}
 
-                 {sortedJobs.length > 0 ? (
+                {loading ? (
+                    <p>Cargando vacantes...</p>
+                ) : error ? (
+                    <div className="no-jobs">
+                        <h3>No pudimos cargar las vacantes</h3>
+                        <p>Comprueba que el backend esté funcionando.</p>
+                    </div>
+                ) : sortedJobs.length > 0 ? (
                     sortedJobs.map(job => (
                         <JobCard
                             key={job.id}
@@ -134,6 +132,7 @@ function JobSearch({
                                 savedJob => savedJob.id === job.id
                             )}
                             onToggleSaved={onToggleSaved}
+                            onViewDetails={onViewDetails}
                         />
                     ))
                 ) : (
@@ -152,4 +151,4 @@ function JobSearch({
     );
 }
 
-export default JobSearch;;
+export default JobSearch;

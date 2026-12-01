@@ -1,7 +1,7 @@
 
 import { MapPin, BriefcaseBusiness, Clock } from "lucide-react";
 
-function JobCard({ job, isSaved, onToggleSaved }) {
+function JobCard({ job, isSaved, onToggleSaved, onViewDetails }) {
     return (
         <article className="job-card">
 
@@ -49,8 +49,10 @@ function JobCard({ job, isSaved, onToggleSaved }) {
             </button>
             <div className="job-footer">
                 <strong>{job.salary}</strong>
-                <button>Ver vacante</button>
-            </div>
+                <button onClick={() => onViewDetails(job)}>
+                    Ver vacante
+            </button>
+        </div>
 
         </article>
     );

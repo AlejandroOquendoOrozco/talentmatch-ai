@@ -9,9 +9,13 @@ import Dashboard from "./pages/Dashboard";
 import "./styles/global.css";
 import SavedJobs from "./pages/SavedJobs";
 import JobSearch from "./pages/JobSearch";
+import JobDetails from "./pages/JobDetails";
+import { checkBackend } from "./services/jobService";
 function App() {
+    const [selectedJob, setSelectedJob] = useState(null);
     const [search, setSearch] = useState("");
     const [location, setLocation] = useState("");
+    const [backendStatus, setBackendStatus] = useState("Comprobando...");
     const [savedJobs, setSavedJobs] = useState(() => {
     const saved = localStorage.getItem("savedJobs");
 
@@ -44,6 +48,10 @@ function App() {
                 setSavedJobs([...savedJobs, job]);
             }
         };
+        const viewJobDetails = (job) => {
+                setSelectedJob(job);
+                setActivePage("detalle");
+            };
         /*console.log(
         "Prueba de compatibilidad:",
         calculateMatch(
@@ -53,14 +61,27 @@ function App() {
         "%"
     );*/
     useEffect(() => {
+        checkBackend()
+            .then(() => {
+                setBackendStatus("Conectado");
+            })
+            .catch(() => {
+                setBackendStatus("Desconectado");
+            });
+    }, []);
+    useEffect(() => {
     localStorage.setItem(
         "savedJobs",
         JSON.stringify(savedJobs)
     );
+
 }, [savedJobs]);
     return (
         <>
             <Navbar setActivePage={setActivePage} />
+            <div style={{ padding: "10px", color: "#4ade80" }}>
+                    Backend: {backendStatus}
+                </div>
 
             {activePage === "inicio" && (
                 <>
@@ -86,6 +107,7 @@ function App() {
                             setActivePage={setActivePage}
                             savedJobs={savedJobs}
                             onToggleSaved={toggleSavedJob}
+                            onViewDetails={viewJobDetails}
                         />
                     </>
                 )}
@@ -105,6 +127,12 @@ function App() {
                 <SavedJobs
                     savedJobs={savedJobs}
                     onToggleSaved={toggleSavedJob}
+                />
+            )}
+            {activePage === "detalle" && (
+                <JobDetails
+                    job={selectedJob}
+                    setActivePage={setActivePage}
                 />
             )}
         </>
